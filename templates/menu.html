@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu – Nolen</title>
+  <meta name="description" content="Explore Nolen's small plates, mains and sweets.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
+</head>
+<body>
+  <header class="nav nav-simple menu-nav">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Nolen home">Nolen</a>
+    <nav aria-label="Menu navigation">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('review') }}">Reviews</a>
+      <a href="{{ url_for('index') }}#gallery">View</a>
+      <a href="{{ url_for('index') }}#reserve" class="btn small">Reserve</a>
+    </nav>
+  </header>
+    
+  <main class="full-menu">
+    <section class="menu-hero">
+      <div class="menu-hero-copy">
+        <p class="eyebrow">Nolen dining</p>
+        <h1>Our menu</h1>
+        <p>Seasonal Bengali plates, river fish and slow-cooked favourites.</p>
+      </div>
+      <img class="restaurant-photo" src="{{ url_for('static', filename='img_main/resturant_img.jpg') }}" alt="Inside the Nolen restaurant">
+    </section>
+
+    <div class="menu-tabs" role="tablist" aria-label="Menu categories">
+      {% for cat in menu %}
+      <button type="button" role="tab" id="menu-tab-{{ loop.index }}"
+              aria-controls="{{ cat|lower|replace(' ', '-') }}"
+              aria-selected="{{ 'true' if loop.first else 'false' }}"
+              tabindex="{{ '0' if loop.first else '-1' }}">{{ cat }}</button>
+      {% endfor %}
+    </div>
+
+    {% for cat, dishes in menu.items() %}
+    <section class="menu-category" id="{{ cat|lower|replace(' ', '-') }}"
+             role="tabpanel" aria-labelledby="menu-tab-{{ loop.index }}" tabindex="0"
+             {{ '' if loop.first else 'hidden' }}>
+      <div class="category-heading">
+        <h2>{{ cat }}</h2>
+        <span>{{ dishes|length }} dishes</span>
+      </div>
+      <div class="menu-grid">
+        {% for name, description, price, art in dishes %}
+        <article class="menu-card">
+          <div class="menu-card-art {{ art }}" aria-hidden="true">
+            {% if cat == 'Mains' %}
+              {% set image_name =
+                'food-3' if name == 'STEAMED BASMATI'
+                else 'food-2' if name == 'SHAHI MOROG POLAO'
+                else 'food-4' if name == 'BHUNA KHICHURI'
+                else 'food-1' if name == 'KACCHI BIRYANI'
+                else 'food-5' if name == 'SHORSHE ILISH'
+                else 'food-7' if name == 'CHINGRI MALAI CURRY'
+                else 'food-6' if name == 'RUI MACHER KALIA'
+                else 'grilled' if name == 'GRILLED RUPCHANDA'
+                else 'beef' if name == 'BEEF KALA BHUNA'
+                else 'mazbani' if name == 'MEZBANI BEEF'
+                else 'mutton' if name == 'MUTTON REZALA'
+                else 'deshi' if name == 'DESHI CHICKEN ROAST'
+                else 'shukto' if name == 'SHUKTO & ALOO POSTO'
+                else 'muri' if name == 'MURI GHONTO'
+                else none %}
+              {% if image_name and has_img(image_name, 'img_main') %}
+              <img src="{{ url_for('static', filename='img_main/' ~ image_name ~ '.jpg') }}" alt="{{ name }}">
+              {% else %}
+              <span></span>
+              {% endif %}
+              {% elif cat == 'Small plates' %}
+                {% set image_name =
+                  'bhetki' if name == 'BHETKI FISH FRY'
+                  else 'prawn' if name == 'PRAWN CUTLET'
+                  else 'chicken' if name == 'CHICKEN KABIRAJI'
+                  else 'shami' if name == 'SHAMI KABAB'
+                  else 'jali' if name == 'JALI KABAB'
+                  else 'bhorta' if name == 'ASSORTED BHORTA PLATTER'
+                  else 'behuni' if name == 'CRISPY BEGUNI & PEYAJU'
+                  else 'moglai' if name == 'MOGLAI PARATHA'
+                  else 'luchi' if name == 'LUCHI & ALOOR DUM'
+                  else 'pakora' if name == 'CHICKEN PAKORA'
+                  else none %}
+                {% if image_name and has_img(image_name, 'img_small') %}
+                <img src="{{ url_for('static', filename='img_small/' ~ image_name ~ '.jpg') }}" alt="{{ name }}">
+                {% else %}
+                <span></span>
+                {% endif %}
+                {% elif cat == 'Desserts' %}
+                {% set image_name =
+                  'doi' if name == 'BOGURA MISHTI DOI'
+                  else 'roshogolla' if name == 'ROSHOGOLLA'
+                  else 'roshmalai' if name == 'RASHMALAI'
+                  else 'chomchom' if name == 'CHOMCHOM'
+                  else 'kalajam' if name == 'KALOJAM'
+                  else 'sandesh' if name == 'CHANAR SANDESH'
+                  else 'firni' if name == 'SHAHI FIRNI'
+                  else 'tukra' if name == 'SHAHI TUKRA'
+                  else 'payesh' if name == 'PAYESH'
+                  else 'chutney' if name == 'MANGO CHUTNEY & PAPAD'
+                  else none %}
+                {% if image_name and has_img(image_name, 'img_dessert') %}
+                <img src="{{ url_for('static', filename='img_dessert/' ~ image_name ~ '.jpg') }}" alt="{{ name }}">
+                {% else %}
+                <span></span>
+                {% endif %}
+                {% elif cat == 'Drinks' %}
+                {% set image_name =
+                  'borhani' if name == 'TRADITIONAL BORHANI'
+                  else 'aam' if name == 'AAM PANNA'
+                  else 'bael' if name == 'BAEL SHARBAT'
+                  else 'tamarind' if name == 'TAMARIND COOLER'
+                  else 'lassi' if name == 'SWEET LASSI'
+                  else 'salted' if name == 'SALTED LASSI'
+                  else 'lemon' if name == 'FRESH MINT LEMONADE'
+                  else 'chai' if name == 'MASALA CHAI'
+                  else 'milk' if name == 'ROOH AFZA MILK'
+                  else 'tea' if name == 'GINGER LEMON TEA'
+                  else none %}
+                {% if image_name and has_img(image_name, 'img_drinks') %}
+                <img src="{{ url_for('static', filename='img_drinks/' ~ image_name ~ '.jpg') }}" alt="{{ name }}">
+                {% else %}
+                <span></span>
+                {% endif %}
+            {% else %}
+              <span></span>
+            {% endif %}
+          </div>
+          <div class="menu-card-copy">
+            <div>
+              <h3>{{ name }}</h3>
+              <p>{{ description }}</p>
+            </div>
+            <strong class="menu-price">Tk {{ price }}</strong>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+
+    <section class="menu-footer">
+      <p>Please tell us about allergies when you book.</p>
+      <a class="btn" href="{{ url_for('index') }}#reserve">Reserve a table</a>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/menu-tabs.js') }}" defer></script>
+</body>
+</html>

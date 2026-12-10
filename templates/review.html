@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guest reviews – Nolen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="nav nav-simple">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Nolen home">Nolen</a>
+    <nav aria-label="Review page navigation">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('menu') }}">Menu</a>
+      <a class="btn small" href="#add-review">Write a review</a>
+    </nav>
+  </header>
+
+  <main class="reviews-page">
+    <section class="reviews-intro">
+      <p class="eyebrow">Your experience matters</p>
+      <h1>Guest reviews</h1>
+      <p>Read what guests have shared, or leave a review of your own.</p>
+    </section>
+
+    <section class="reviews-section" aria-labelledby="guest-reviews-heading">
+      <h2 id="guest-reviews-heading">Recent guest reviews</h2>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <p class="review-notice {{ category }}" role="status">{{ message }}</p>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% if sample_reviews %}
+      <p class="sample-notice">The eight entries below are demo placeholders, not real guest reviews. Replace them with genuine feedback before publishing.</p>
+      <div class="review-grid">
+        {% for review in sample_reviews %}
+        <article class="review-card">
+          <p class="review-stars" aria-label="{{ review.rating }} out of 5 stars">{{ '★' * review.rating }}</p>
+          <blockquote>{{ review.message }}</blockquote>
+          <p class="review-author">{{ review.name }} <span>— demo</span></p>
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if reviews %}
+      <h2 class="submitted-heading">Reviews guests have added</h2>
+      <div class="review-grid">
+        {% for review in reviews %}
+        <article class="review-card">
+          <p class="review-stars" aria-label="{{ review.rating }} out of 5 stars">{{ '★' * review.rating }}</p>
+          <blockquote>{{ review.message }}</blockquote>
+          <p class="review-author">{{ review.name }}</p>
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="review-submit" id="add-review" aria-labelledby="add-review-heading">
+      <div>
+        <p class="eyebrow">Tell us about it</p>
+        <h2 id="add-review-heading">Write a review</h2>
+        <p>Your review will appear on this page after you submit it.</p>
+      </div>
+      <form method="post" action="{{ url_for('add_review') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="field wide">
+          <label for="review-name">Your name</label>
+          <input id="review-name" name="name" maxlength="80" required>
+        </div>
+        <div class="field wide">
+          <label for="review-rating">Rating</label>
+          <select id="review-rating" name="rating" required>
+            <option value="">Choose a rating</option>
+            <option value="5">5 — Excellent</option>
+            <option value="4">4 — Very good</option>
+            <option value="3">3 — Good</option>
+            <option value="2">2 — Fair</option>
+            <option value="1">1 — Poor</option>
+          </select>
+        </div>
+        <div class="field wide">
+          <label for="review-message">Your review</label>
+          <textarea id="review-message" name="message" rows="5" minlength="10" maxlength="1000" required></textarea>
+        </div>
+        <button class="btn wide" type="submit">Submit review</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="{{ url_for('index') }}">Nolen</a>
+    <small>© 2026 Nolen Restaurant</small>
+  </footer>
+</body>
+</html>

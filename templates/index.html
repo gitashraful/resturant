@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nolen – Modern Bengali Dining</title>
+<meta name="description" content="Nolen is a modern Bengali restaurant cooking river fish, slow braises and date palm jaggery sweets. Reserve a table online.">
+<meta property="og:title" content="Nolen – Modern Bengali Dining">
+<meta property="og:description" content="River fish, slow braises and date palm jaggery sweets. Reserve a table online.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"Nolen","servesCuisine":"Bengali","priceRange":"$$$",
+"openingHours":["Mo-Th 12:00-23:00","Fr-Sa 12:00-24:00","Su 12:00-22:00"],"acceptsReservations":true,
+"address":{"@type":"PostalAddress","streetAddress":"14 Lakeview Road","addressLocality":"Dhaka","addressCountry":"BD"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="top">
+  <a class="brand" href="#top" aria-label="Nolen home">Nolen</a>
+  <button class="burger" aria-expanded="false" aria-controls="menu-links" aria-label="Open menu"><span></span><span></span></button>
+  <nav id="menu-links" aria-label="Main">
+    <a href="#about">Our story</a><a href="{{ url_for('menu') }}">Menu</a>
+    <a href="{{ url_for('review') }}">Reviews</a><a href="#visit">Visit</a><a class="btn small" href="#reserve">Reserve</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Where the river meets the fire.</h1>
+    <p>Modern Bengali cooking built on river fish, slow braises and the smoky sweetness of date palm jaggery, <em>nolen gur</em>.</p>
+    <div class="actions"><a class="btn" href="#reserve">Reserve a table</a><a class="link" href="{{ url_for('menu') }}">See the menu</a></div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    {% if has_img('hero', 'img_main') %}<img src="{{ url_for('static', filename='img_main/hero.jpg') }}" alt="" fetchpriority="high">
+    {% else %}<div class="plate big"><i></i><i></i><i></i></div>{% endif %}
+    <div class="seal">Open daily<br>from noon</div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <h2>A dining room built around one ingredient at a time.</h2>
+  <div class="cols">
+    <p>Nolen opened in 2019 with a single idea: cook the Bengali table the way our grandmothers remembered it, with better produce and a lighter hand. Mustard is pressed in-house. Fish arrives from the river each morning.</p>
+    <p>Winter belongs to nolen gur, the sap of the date palm, boiled down over open flame. It lands in our sweets, our glazes and, quietly, in one or two savoury dishes you will not see coming.</p>
+  </div>
+  <ul class="facts"><li><b>6 am</b> fish delivery</li><li><b>40</b> seats only</li><li><b>100%</b> made in-house</li></ul>
+</section>
+
+<section class="food-gallery" id="gallery">
+  <h2>Explore our dishes</h2>
+
+  <div class="food-track">
+    <article class="food-card">
+      <img src="{{ url_for('static', filename='img_main/food-1.jpg') }}" alt="Kacchi Biryani">
+      <div>
+        <h3>Kacchi Biryani</h3>
+        <p>Royal Old Dhaka-style biryani crafted with tender, spice-marinated mutton and fragrant Basmati rice, layered with saffron milk, ghee, potatoes, and dry fruits, slow-cooked in a sealed pot.</p>
+      </div>
+    </article>
+
+    <article class="food-card">
+      <img src="{{ url_for('static', filename='img_main/food-2.jpg') }}" alt="Shahi Morog Pulao">
+      <div>
+        <h3>Shahi Morog Pulao</h3>
+        <p>Fragrant Chinigura rice slow-cooked with succulent chicken pieces, aromatic whole spices, ghee, and a hint of kewra water, topped with crispy fried onions (beresta) and boiled egg.</p>
+      </div>
+    </article>
+
+    <article class="food-card">
+      <img src="{{ url_for('static', filename='img_main/food-3.jpg') }}" alt="Miniket rice">
+      <div>
+        <h3>Miniket Rice</h3>
+        <p>Fluffy, perfectly steamed aromatic long-grain Basmati or classic Bangladeshi Miniket rice, served warm as the ideal base to pair with rich curries and traditional bhortas.</p>
+      </div>
+    </article>
+        <article class="food-card">
+      <img src="{{ url_for('static', filename='img_main/food-4.jpg') }}" alt="Bhuna Khichuri">
+      <div>
+        <h3>Bhuna Khichuri</h3>
+        <p>A comforting, rich medley of aromatic rice and roasted moong lentils cooked to perfection with ghee, ginger, and warm spices, garnished with crispy shallots and green chillies.</p>
+      </div>
+    </article>
+    <article class="food-card">
+      <img src="{{ url_for('static', filename='img_main/food-5.jpg') }}" alt="Hilsa in Mustard Leaf">
+      <div>
+        <h3>Hilsa in Mustard Leaf</h3>
+        <p>Fresh Hilsa fillet marinated in pungent mustard paste, green chilli oil, and turmeric, wrapped in tender mustard leaves and slow-steamed to lock in the smoky aroma, served with fragrant rice.</p>
+      </div>
+    </article>    
+    <article class="food-card">
+      <img src="{{ url_for('static', filename='img_main/food-6.jpg') }}" alt="Shorshe ilish">
+      <div>
+        <h3>Shorshe ilish</h3>
+        <p>The crown jewel of Bengali cuisine—fresh Padma Hilsa steaks simmered in a pungent, velvety paste of yellow and black mustard seeds, pure mustard oil, turmeric, and slit green chillies.</p>
+      </div>
+    </article>
+    <article class="food-card">
+      <img src="{{ url_for('static', filename='img_main/food-7.jpg') }}" alt="Chingri Malai Curry">
+      <div>
+        <h3>Chingri Malai Curry</h3>
+        <p>Jumbo river prawns delicately cooked in a rich, creamy coconut milk gravy infused with aromatic whole spices, ginger, and a touch of ghee for a mildly sweet and savory finish.</p>
+      </div>
+    </article>
+  </div>
+  <a class="food-more" href="{{ url_for('menu') }}">Show more</a>
+</section>
+
+<section class="reserve" id="reserve">
+  <div class="reserve-intro">
+    <h2>Reserve a table</h2>
+    <p>Bookings up to 90 days ahead. For parties over 12, call us on +880 1700 000 000.</p>
+  </div>
+  <form id="res-form" method="post" action="{{ url_for('reserve') }}" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required><small class="err" data-for="name"></small></div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required><small class="err" data-for="email"></small></div>
+    <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required><small class="err" data-for="phone"></small></div>
+    <div class="field"><label for="guests">Guests</label>
+      <select id="guests" name="guests">{% for i in range(1,13) %}<option value="{{ i }}" {{ 'selected' if i==2 }}>{{ i }}</option>{% endfor %}</select><small class="err" data-for="guests"></small></div>
+    <div class="field"><label for="day">Date</label><input id="day" name="day" type="date" min="{{ today }}" max="{{ max_day }}" required><small class="err" data-for="day"></small></div>
+    <div class="field"><label for="slot">Time</label><select id="slot" name="slot" required><option value="">Choose a date first</option></select><small class="err" data-for="slot"></small></div>
+    <div class="field wide"><label for="notes">Allergies or occasion (optional)</label><textarea id="notes" name="notes" rows="2" maxlength="300"></textarea></div>
+    <button class="btn wide" type="submit">Confirm reservation</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<section class="visit" id="visit">
+  <h2>Visit us</h2>
+  <div class="visit-grid">
+    <div><h3>Opening hours</h3>
+      <dl class="hours"><dt>Monday – Thursday</dt><dd>12:00 – 23:00</dd><dt>Friday – Saturday</dt><dd>12:00 – 00:00</dd><dt>Sunday</dt><dd>12:00 – 22:00</dd></dl></div>
+    <div><h3>Find us</h3>
+      <address>14 Lakeview Road<br>Dhaka 1212<br><a href="tel:+8801700000000">+880 1700 000 000</a><br><a href="mailto:table@nolen.example">table@nolen.example</a></address></div>
+    <div class="map" role="img" aria-label="Stylised map showing the restaurant by the lake"><span>Nolen</span></div>
+  </div>
+</section>
+</main>
+<footer><span class="brand">Nolen</span><small>© <span id="yr">2026</span> Nolen Restaurant. Please dine responsibly.</small></footer>
+<script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>
