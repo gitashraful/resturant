@@ -87,7 +87,7 @@ MENU = {
         {"name": "SHORSHE ILISH", "description": "Fresh hilsa fish, pungent mustard paste, green chilies, and mustard oil", "price": 150, "image": "img_main/food-5.jpg"},
         {"name": "CHINGRI MALAI CURRY", "description": "Jumbo prawns, creamy coconut milk, ghee, and aromatic spices", "price": 220, "image": "img_main/food-7.jpg"},
         {"name": "RUI MACHER KALIA", "description": "Rohu fish steaks, rich onion-tomato gravy, ginger, and garam masala", "price": 130, "image": "img_main/food-6.jpg"},
-        {"name": "GRILLED RUPCHANDA", "description": "Whole pomfret, tangy chili-turmeric marinade, garlic, and mustard oil", "price": 130, "image": "img_small/bhetki.jpg"},
+        {"name": "GRILLED RUPCHANDA", "description": "Whole pomfret, tangy chili-turmeric marinade, garlic, and mustard oil", "price": 130, "image": "img_main/grilled.jpg"},
         {"name": "BEEF KALA BHUNA", "description": "Slow-cooked tender beef, dark roasted spices, fried onions, and mustard oil", "price": 130, "image": "img_main/beef.jpg"},
         {"name": "MEZBANI BEEF", "description": "Traditional Chittagonian beef curry, bold roasted spices, and rich gravy", "price": 190, "image": "img_main/mazbani.jpg"},
         {"name": "MUTTON REZALA", "description": "Succulent mutton pieces, creamy yogurt-cashew gravy, kewra water, and white pepper", "price": 150, "image": "img_main/mutton.jpg"},

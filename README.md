@@ -105,7 +105,7 @@ Flask also serves static assets if Nginx is not configured to serve them directl
 ## Revision and test report
 
 - Removed the obsolete `/ass` routes, the unused homepage data structures, duplicate menu-tab handling, and unused legacy menu styles.
-- Reworked all 44 menu entries to carry their own image paths; the menu template now renders these entries directly and lazily loads their images. Replaced the watermarked Rupchanda photo with an existing unwatermarked fish image and removed the unused watermarked file.
+- Reworked all 44 menu entries to carry their own image paths; the menu template now renders these entries directly and lazily loads their images. Replaced the watermarked Rupchanda photo with the newly supplied grilled-fish image.
 - Reduced the two largest JPEG assets by about 10% at unchanged dimensions and added lazy/async image loading.
 - Added responsive form error associations, JavaScript-disabled reservation support, live slot capacity, timezone-aware booking validation, and transaction-safe capacity enforcement.
 - Added production configuration, pinned dependencies, database initialization, a Gunicorn WSGI entry point, reverse-proxy guidance, and packaging exclusions for databases, caches, virtual environments, and secrets.
