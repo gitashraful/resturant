@@ -36,21 +36,7 @@
         {% endif %}
       {% endwith %}
 
-      {% if sample_reviews %}
-      <p class="sample-notice">The eight entries below are demo placeholders, not real guest reviews. Replace them with genuine feedback before publishing.</p>
-      <div class="review-grid">
-        {% for review in sample_reviews %}
-        <article class="review-card">
-          <p class="review-stars" aria-label="{{ review.rating }} out of 5 stars">{{ '★' * review.rating }}</p>
-          <blockquote>{{ review.message }}</blockquote>
-          <p class="review-author">{{ review.name }} <span>— demo</span></p>
-        </article>
-        {% endfor %}
-      </div>
-      {% endif %}
-
       {% if reviews %}
-      <h2 class="submitted-heading">Reviews guests have added</h2>
       <div class="review-grid">
         {% for review in reviews %}
         <article class="review-card">
@@ -60,6 +46,8 @@
         </article>
         {% endfor %}
       </div>
+      {% else %}
+      <p class="empty-reviews">No guest reviews yet. Be the first to share your experience.</p>
       {% endif %}
     </section>
 

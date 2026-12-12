@@ -1,55 +1,114 @@
 (() => {
-  const $ = (s, r = document) => r.querySelector(s);
-  // mobile nav
-  const burger = $('.burger'), nav = $('#menu-links');
-  burger.addEventListener('click', () => {
-    const open = nav.classList.toggle('open');
-    burger.setAttribute('aria-expanded', open);
-    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  });
-  nav.addEventListener('click', e => { if (e.target.tagName === 'A') { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); } });
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const burger = $(".burger");
+  const nav = $("#menu-links");
 
-  // menu tabs (arrow-key accessible)
-  const tabs = [...document.querySelectorAll('[role=tab]')];
-  const show = t => {
-    tabs.forEach(x => { x.setAttribute('aria-selected', x === t); document.getElementById(x.getAttribute('aria-controls')).hidden = x !== t; });
-    t.focus();
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(t));
-    t.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') show(tabs[(i + 1) % tabs.length]);
-      if (e.key === 'ArrowLeft') show(tabs[(i - 1 + tabs.length) % tabs.length]);
+  if (burger && nav) {
+    burger.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      burger.setAttribute("aria-expanded", String(open));
+      burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     });
-  });
+    nav.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest("a")) {
+        nav.classList.remove("open");
+        burger.setAttribute("aria-expanded", "false");
+        burger.setAttribute("aria-label", "Open menu");
+      }
+    });
+  }
 
-  // reservation form
-  const form = $('#res-form'), status = $('#status'), slot = $('#slot');
-  const showErrors = errs => {
-    form.querySelectorAll('.err').forEach(el => { const m = errs[el.dataset.for] || ''; el.textContent = m;
-      const f = form.elements[el.dataset.for]; if (f) { f.setAttribute('aria-invalid', !!m); if (m) f.setAttribute('aria-describedby', ''); } });
-    if (errs.form) { status.textContent = errs.form; status.className = 'status bad'; }
-  };
-  $('#day').addEventListener('change', async e => {
-    slot.innerHTML = '<option value="">Loading…</option>';
-    try {
-      const r = await fetch('/api/slots?day=' + e.target.value);
-      const times = await r.json();
-      slot.innerHTML = times.length ? '<option value="">Choose a time</option>' + times.map(t => `<option>${t}</option>`).join('') : '<option value="">Choose a valid date</option>';
-    } catch { slot.innerHTML = '<option value="">Could not load times</option>'; }
-  });
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const btn = form.querySelector('button[type=submit]');
-    btn.disabled = true; status.textContent = 'Booking your table…'; status.className = 'status';
-    showErrors({});
-    try {
-      const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } });
-      const d = await r.json();
-      if (d.ok) { status.textContent = d.message || 'Booked.'; status.className = 'status ok'; form.reset(); slot.innerHTML = '<option value="">Choose a date first</option>'; }
-      else { showErrors(d.errors || {}); if (!d.errors?.form) { status.textContent = 'Please fix the highlighted fields.'; status.className = 'status bad'; } }
-    } catch { status.textContent = 'Network problem. Check your connection and try again.'; status.className = 'status bad'; }
-    btn.disabled = false;
-  });
-  $('#yr').textContent = new Date().getFullYear();
+  const form = $("#res-form");
+  if (form) {
+    const status = $("#status");
+    const day = $("#day");
+    const slot = $("#slot");
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    const showErrors = errors => {
+      form.querySelectorAll(".err").forEach(message => {
+        const text = errors[message.dataset.for] || "";
+        const field = form.elements.namedItem(message.dataset.for);
+        message.textContent = text;
+        if (field instanceof HTMLElement) {
+          field.setAttribute("aria-invalid", String(Boolean(text)));
+          if (text) {
+            field.setAttribute("aria-describedby", message.id);
+          } else {
+            field.removeAttribute("aria-describedby");
+          }
+        }
+      });
+    };
+
+    day.addEventListener("change", async () => {
+      if (!day.value) {
+        slot.replaceChildren(new Option("Choose a date first", ""));
+        return;
+      }
+
+      slot.replaceChildren(new Option("Loading available times…", ""));
+      try {
+        const endpoint = `${form.dataset.slotsUrl}?day=${encodeURIComponent(day.value)}`;
+        const response = await fetch(endpoint, { headers: { Accept: "application/json" } });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "Could not load times.");
+        }
+
+        const options = [new Option("Choose a time", "")];
+        result.slots.forEach(item => {
+          options.push(new Option(`${item.time} (${item.remaining} seats left)`, item.time));
+        });
+        if (!result.slots.length) {
+          options[0].textContent = "No available times";
+        }
+        slot.replaceChildren(...options);
+      } catch {
+        slot.replaceChildren(new Option("Could not load times", ""));
+      }
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      submitButton.disabled = true;
+      status.textContent = "Sending your reservation request…";
+      status.className = "status";
+      showErrors({});
+
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: {
+            "X-Requested-With": "fetch",
+            Accept: "application/json",
+          },
+        });
+        const result = await response.json();
+        if (result.ok) {
+          status.textContent = result.message;
+          status.className = "status ok";
+          form.reset();
+          slot.replaceChildren(new Option("Choose a date first", ""));
+          return;
+        }
+
+        const errors = result.errors || {};
+        showErrors(errors);
+        status.textContent = errors.form || "Please correct the highlighted fields.";
+        status.className = "status bad";
+      } catch {
+        status.textContent = "We couldn't send your request. Please try again.";
+        status.className = "status bad";
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  }
+
+  const year = $("#yr");
+  if (year) {
+    year.textContent = String(new Date().getFullYear());
+  }
 })();

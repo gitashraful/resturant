@@ -35,8 +35,7 @@
     <div class="actions"><a class="btn" href="#reserve">Reserve a table</a><a class="link" href="{{ url_for('menu') }}">See the menu</a></div>
   </div>
   <div class="hero-art" aria-hidden="true">
-    {% if has_img('hero', 'img_main') %}<img src="{{ url_for('static', filename='img_main/hero.jpg') }}" alt="" fetchpriority="high">
-    {% else %}<div class="plate big"><i></i><i></i><i></i></div>{% endif %}
+    <img src="{{ url_for('static', filename='img_main/hero.jpg') }}" alt="" fetchpriority="high">
     <div class="seal">Open daily<br>from noon</div>
   </div>
 </section>
@@ -114,19 +113,25 @@
     <h2>Reserve a table</h2>
     <p>Bookings up to 90 days ahead. For parties over 12, call us on +880 1700 000 000.</p>
   </div>
-  <form id="res-form" method="post" action="{{ url_for('reserve') }}" novalidate>
+  <form id="res-form" method="post" action="{{ url_for('reserve') }}"
+        data-slots-url="{{ url_for('api_slots') }}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="review-notice {{ category }} wide" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required><small class="err" data-for="name"></small></div>
-    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required><small class="err" data-for="email"></small></div>
-    <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required><small class="err" data-for="phone"></small></div>
+    <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" maxlength="80" value="{{ form_data.get('name', '') }}" aria-describedby="name-error" aria-invalid="{{ 'true' if form_errors.get('name') else 'false' }}" required><small class="err" id="name-error" data-for="name">{{ form_errors.get('name', '') }}</small></div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" value="{{ form_data.get('email', '') }}" aria-describedby="email-error" aria-invalid="{{ 'true' if form_errors.get('email') else 'false' }}" required><small class="err" id="email-error" data-for="email">{{ form_errors.get('email', '') }}</small></div>
+    <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="18" value="{{ form_data.get('phone', '') }}" aria-describedby="phone-error" aria-invalid="{{ 'true' if form_errors.get('phone') else 'false' }}" required><small class="err" id="phone-error" data-for="phone">{{ form_errors.get('phone', '') }}</small></div>
     <div class="field"><label for="guests">Guests</label>
-      <select id="guests" name="guests">{% for i in range(1,13) %}<option value="{{ i }}" {{ 'selected' if i==2 }}>{{ i }}</option>{% endfor %}</select><small class="err" data-for="guests"></small></div>
-    <div class="field"><label for="day">Date</label><input id="day" name="day" type="date" min="{{ today }}" max="{{ max_day }}" required><small class="err" data-for="day"></small></div>
-    <div class="field"><label for="slot">Time</label><select id="slot" name="slot" required><option value="">Choose a date first</option></select><small class="err" data-for="slot"></small></div>
-    <div class="field wide"><label for="notes">Allergies or occasion (optional)</label><textarea id="notes" name="notes" rows="2" maxlength="300"></textarea></div>
+      <select id="guests" name="guests" aria-describedby="guests-error" aria-invalid="{{ 'true' if form_errors.get('guests') else 'false' }}">{% for i in range(1,13) %}<option value="{{ i }}" {{ 'selected' if form_data.get('guests', '2')|int == i }}>{{ i }}</option>{% endfor %}</select><small class="err" id="guests-error" data-for="guests">{{ form_errors.get('guests', '') }}</small></div>
+    <div class="field"><label for="day">Date</label><input id="day" name="day" type="date" min="{{ today }}" max="{{ max_day }}" value="{{ form_data.get('day', '') }}" aria-describedby="day-error" aria-invalid="{{ 'true' if form_errors.get('day') else 'false' }}" required><small class="err" id="day-error" data-for="day">{{ form_errors.get('day', '') }}</small></div>
+    <div class="field"><label for="slot">Time</label><select id="slot" name="slot" aria-describedby="slot-error" aria-invalid="{{ 'true' if form_errors.get('slot') else 'false' }}" required><option value="">Choose a time</option>{% for option in slot_options %}<option value="{{ option }}" {{ 'selected' if form_data.get('slot') == option }}>{{ option }}</option>{% endfor %}</select><small class="err" id="slot-error" data-for="slot">{{ form_errors.get('slot', '') }}</small></div>
+    <div class="field wide"><label for="notes">Allergies or occasion (optional)</label><textarea id="notes" name="notes" rows="2" maxlength="300" aria-describedby="notes-error">{{ form_data.get('notes', '') }}</textarea><small class="err" id="notes-error" data-for="notes">{{ form_errors.get('notes', '') }}</small></div>
     <button class="btn wide" type="submit">Confirm reservation</button>
-    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="status {{ 'bad' if form_errors else '' }}" id="status" role="status" aria-live="polite">{{ status_message or form_errors.get('form', '') }}</p>
   </form>
 </section>
 
