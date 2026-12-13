@@ -1,0 +1,4 @@
+{
+  "runtime": "wsgi",
+  "entry": "app:app"
+}

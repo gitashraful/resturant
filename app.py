@@ -31,7 +31,6 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 load_dotenv()
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -41,22 +40,21 @@ app.config["SESSION_COOKIE_SECURE"] = (
 )
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=14)
 
-if os.environ.get("APP_ENV", "").lower() == "production":
-    configured_secret = os.environ.get("SECRET_KEY", "")
-    if len(configured_secret) < 32:
-        raise RuntimeError("Set SECRET_KEY to at least 32 characters when APP_ENV=production.")
-
 try:
     RESTAURANT_TIMEZONE = ZoneInfo(os.environ.get("RESTAURANT_TIMEZONE", "Asia/Dhaka"))
 except ZoneInfoNotFoundError as exc:
     raise RuntimeError("RESTAURANT_TIMEZONE must be a valid IANA timezone.") from exc
 
 configured_database_path = os.environ.get("DATABASE_PATH")
-database_path = (
-    Path(configured_database_path).expanduser()
-    if configured_database_path
-    else Path(app.instance_path) / "reservations.db"
-)
+configured_database_dir = os.environ.get("DATABASE_DIR")
+
+if configured_database_path:
+    database_path = Path(configured_database_path).expanduser()
+elif configured_database_dir:
+    database_path = Path(configured_database_dir).expanduser() / "reservations.db"
+else:
+    database_path = Path(app.instance_path) / "reservations.db"
+
 if not database_path.is_absolute():
     database_path = Path(app.root_path) / database_path
 database_path = database_path.resolve()
@@ -64,6 +62,21 @@ static_path = Path(app.static_folder).resolve()
 if database_path == static_path or static_path in database_path.parents:
     raise RuntimeError("DATABASE_PATH must not be inside the public static directory.")
 app.config["DATABASE"] = str(database_path)
+
+secret_key = os.environ.get("SECRET_KEY")
+if not secret_key:
+    database_path.parent.mkdir(parents=True, exist_ok=True)
+    secret_file = database_path.parent / ".secret_key"
+    if secret_file.exists():
+        secret_key = secret_file.read_text(encoding="utf-8").strip()
+        if not secret_key:
+            raise RuntimeError(f"Secret key file is empty: {secret_file}")
+    else:
+        secret_key = secrets.token_hex(32)
+        secret_file.write_text(secret_key, encoding="utf-8")
+if os.environ.get("APP_ENV", "").lower() == "production" and len(secret_key) < 32:
+    raise RuntimeError("Set SECRET_KEY to at least 32 characters when APP_ENV=production.")
+app.config["SECRET_KEY"] = secret_key
 
 # Nginx should be the only proxy directly in front of Gunicorn.
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
@@ -168,7 +181,8 @@ def close_db(_error: BaseException | None) -> None:
 
 def init_db() -> None:
     database = Path(app.config["DATABASE"])
-    database.parent.mkdir(parents=True, exist_ok=True)
+    if not database.parent.exists():
+        database.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(database, timeout=10)) as connection:
         with connection:
             connection.execute("PRAGMA journal_mode = WAL")
@@ -335,6 +349,10 @@ def reservation_error(
 @app.get("/")
 def index():
     return render_template("index.html", **home_context())
+
+@app.get("/health")
+def health():
+    return jsonify(status="healthy"), 200
 
 
 @app.get("/menu")
@@ -518,5 +536,6 @@ def add_security_headers(response):
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper())
 
+init_db()
 if __name__ == "__main__":
     app.run(debug=False)
