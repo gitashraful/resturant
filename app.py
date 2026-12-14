@@ -35,8 +35,7 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = (
-    os.environ.get("SESSION_COOKIE_SECURE", "").lower() == "true"
-    or os.environ.get("APP_ENV", "").lower() == "production"
+    os.environ.get("SESSION_COOKIE_SECURE", "true").lower() != "false"
 )
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=14)
 
@@ -65,18 +64,20 @@ app.config["DATABASE"] = str(database_path)
 
 secret_key = os.environ.get("SECRET_KEY")
 if not secret_key:
-    database_path.parent.mkdir(parents=True, exist_ok=True)
-    secret_file = database_path.parent / ".secret_key"
-    if secret_file.exists():
-        secret_key = secret_file.read_text(encoding="utf-8").strip()
-        if not secret_key:
-            raise RuntimeError(f"Secret key file is empty: {secret_file}")
-    else:
+    try:
+        if not database_path.parent.exists():
+            database_path.parent.mkdir(parents=True, exist_ok=True)
+        secret_file = database_path.parent / ".secret_key"
+        if secret_file.exists():
+            secret_key = secret_file.read_text(encoding="utf-8").strip()
+        else:
+            secret_key = secrets.token_hex(32)
+            secret_file.write_text(secret_key, encoding="utf-8")
+        os.chmod(secret_file, 0o600)
+    except OSError:
         secret_key = secrets.token_hex(32)
-        secret_file.write_text(secret_key, encoding="utf-8")
-if os.environ.get("APP_ENV", "").lower() == "production" and len(secret_key) < 32:
-    raise RuntimeError("Set SECRET_KEY to at least 32 characters when APP_ENV=production.")
 app.config["SECRET_KEY"] = secret_key
+
 
 # Nginx should be the only proxy directly in front of Gunicorn.
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
@@ -323,6 +324,12 @@ def wants_json() -> bool:
         or request.accept_mimetypes.best == "application/json"
     )
 
+def valid_csrf() -> bool:
+    submitted = request.form.get("csrf", "")
+    expected = session.get("csrf", "")
+    if not isinstance(submitted, str) or not isinstance(expected, str):
+        return False
+    return secrets.compare_digest(submitted, expected)
 
 def reservation_error(
     errors: dict[str, str],
@@ -371,7 +378,7 @@ def review():
 
 @app.post("/reviews")
 def add_review():
-    if not secrets.compare_digest(request.form.get("csrf", ""), session.get("csrf", "")):
+    if not valid_csrf():
         flash("Your session expired. Refresh the page and try again.", "error")
         return redirect(url_for("review"), code=303)
     if request.form.get("website"):
@@ -451,7 +458,7 @@ def reserve():
         key: request.form.get(key, "").strip()
         for key in ("name", "email", "phone", "guests", "day", "slot", "notes")
     }
-    if not secrets.compare_digest(request.form.get("csrf", ""), session.get("csrf", "")):
+    if not valid_csrf():
         return reservation_error(
             {"form": "Your session expired. Refresh the page and try again."},
             data,
@@ -531,8 +538,11 @@ def add_security_headers(response):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; img-src 'self' data: ; style-src 'self' 'unsafe-inline'; "
+        "script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    )
     return response
-
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper())
 

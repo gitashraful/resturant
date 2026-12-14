@@ -130,7 +130,7 @@
     <div class="field"><label for="day">Date</label><input id="day" name="day" type="date" min="{{ today }}" max="{{ max_day }}" value="{{ form_data.get('day', '') }}" aria-describedby="day-error" aria-invalid="{{ 'true' if form_errors.get('day') else 'false' }}" required><small class="err" id="day-error" data-for="day">{{ form_errors.get('day', '') }}</small></div>
     <div class="field"><label for="slot">Time</label><select id="slot" name="slot" aria-describedby="slot-error" aria-invalid="{{ 'true' if form_errors.get('slot') else 'false' }}" required><option value="">Choose a time</option>{% for option in slot_options %}<option value="{{ option }}" {{ 'selected' if form_data.get('slot') == option }}>{{ option }}</option>{% endfor %}</select><small class="err" id="slot-error" data-for="slot">{{ form_errors.get('slot', '') }}</small></div>
     <div class="field wide"><label for="notes">Allergies or occasion (optional)</label><textarea id="notes" name="notes" rows="2" maxlength="300" aria-describedby="notes-error">{{ form_data.get('notes', '') }}</textarea><small class="err" id="notes-error" data-for="notes">{{ form_errors.get('notes', '') }}</small></div>
-    <button class="btn wide" type="submit">Confirm reservation</button>
+    <button class="btn wide" type="submit">Request reservation</button>
     <p class="status {{ 'bad' if form_errors else '' }}" id="status" role="status" aria-live="polite">{{ status_message or form_errors.get('form', '') }}</p>
   </form>
 </section>
