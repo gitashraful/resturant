@@ -31,7 +31,7 @@ python -m flask --app app init-db
 python app.py
 ```
 
-The local server listens on port 5000 with debug mode disabled. The database defaults to `instance/reservations.db`, outside Flask's public static directory. Relative `DATABASE_PATH` values resolve from the project directory; production should use an absolute persistent writable path. Run the database initialization command before starting the application.
+The local server listens on port 5000 with debug mode disabled. The database defaults to `instance/reservations.db`, outside Flask's public static directory. `DATABASE_PATH` selects the database file and takes precedence over `DATABASE_DIR`; relative paths resolve from the project directory. If neither is set, the default path is used. For production, configure an absolute persistent writable path (or directory) outside `static/`. Run the database initialization command before starting the application.
 
 Run the automated checks:
 
@@ -43,9 +43,8 @@ python -m unittest discover -s tests -v
 
 1. Install the project and pinned dependencies in the deployment environment.
 2. Provide production environment variables. At minimum configure:
-   - `APP_ENV=production`
    - `SECRET_KEY` with a unique, high-entropy value
-   - `DATABASE_PATH` pointing to a persistent writable path outside `static/`
+   - `DATABASE_PATH` pointing to a persistent writable file outside `static/` (or `DATABASE_DIR` pointing to its parent directory)
    - `RESTAURANT_TIMEZONE=Asia/Dhaka`
    - `SESSION_COOKIE_SECURE=true`
 3. Create the database directory with ownership restricted to the application service account. Initialize it before starting workers:
@@ -96,6 +95,8 @@ Flask also serves static assets if Nginx is not configured to serve them directl
 ## Database and application behavior
 
 - SQLite tables and an index are created by `flask --app app init-db`. Initialize the database before starting Gunicorn.
+- `/` serves the restaurant homepage, `/menu` shows the menu, and `/reviews` displays and accepts guest reviews.
+- `GET /health` returns a simple JSON health status. `GET /api/slots?day=YYYY-MM-DD` returns available reservation times and remaining capacity for a date within the next 90 days.
 - Reservation dates use the explicitly configured IANA timezone (`Asia/Dhaka` by default). Slot availability excludes elapsed times and reservations with no remaining seats.
 - Reservation capacity is rechecked and written under a SQLite `BEGIN IMMEDIATE` transaction, preventing concurrent requests from exceeding the 40-seat limit.
 - `/reserve` returns JSON to AJAX clients and a rendered, accessible form response or redirect for regular browser submissions. The form includes usable time choices without JavaScript.
