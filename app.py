@@ -6,7 +6,8 @@ import logging
 import os
 import re
 import secrets
-import sqlite3
+import sqlite3 
+import shutil
 from contextlib import closing
 from collections.abc import Mapping
 from datetime import date, datetime, timedelta
@@ -185,21 +186,53 @@ def init_db() -> None:
     if not database.parent.exists():
         database.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(database, timeout=10)) as connection:
+        connection.execute("PRAGMA journal_mode = WAL")
+        table_row = connection.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='reservations'"
+        ).fetchone()
+
+        if table_row is None:
+            with connection:
+                connection.execute(
+                    """CREATE TABLE reservations(
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        name TEXT NOT NULL,
+                        email TEXT NOT NULL,
+                        phone TEXT NOT NULL,
+                        guests INTEGER NOT NULL CHECK(guests BETWEEN 1 AND 12),
+                        day TEXT NOT NULL,
+                        slot TEXT NOT NULL,
+                        notes TEXT,
+                        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+                    )"""
+                )
+        elif "CHECK" not in (table_row[0] or "").upper():
+            backup_path = database.with_name(f"{database.name}.bak")
+            if database.exists() and not backup_path.exists():
+                shutil.copy2(database, backup_path)
+            with connection:
+                connection.execute("ALTER TABLE reservations RENAME TO reservations_old")
+                connection.execute(
+                    """CREATE TABLE reservations(
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        name TEXT NOT NULL,
+                        email TEXT NOT NULL,
+                        phone TEXT NOT NULL,
+                        guests INTEGER NOT NULL CHECK(guests BETWEEN 1 AND 12),
+                        day TEXT NOT NULL,
+                        slot TEXT NOT NULL,
+                        notes TEXT,
+                        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+                    )"""
+                )
+                connection.execute(
+                    """INSERT INTO reservations(id, name, email, phone, guests, day, slot, notes, created_at)
+                       SELECT id, name, email, phone, guests, day, slot, notes, created_at
+                       FROM reservations_old"""
+                )
+                connection.execute("DROP TABLE reservations_old")
+
         with connection:
-            connection.execute("PRAGMA journal_mode = WAL")
-            connection.execute(
-                """CREATE TABLE IF NOT EXISTS reservations(
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    name TEXT NOT NULL,
-                    email TEXT NOT NULL,
-                    phone TEXT NOT NULL,
-                    guests INTEGER NOT NULL,
-                    day TEXT NOT NULL,
-                    slot TEXT NOT NULL,
-                    notes TEXT,
-                    created_at TEXT DEFAULT CURRENT_TIMESTAMP
-                )"""
-            )
             connection.execute(
                 """CREATE TABLE IF NOT EXISTS reviews(
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -328,6 +361,8 @@ def valid_csrf() -> bool:
     submitted = request.form.get("csrf", "")
     expected = session.get("csrf", "")
     if not isinstance(submitted, str) or not isinstance(expected, str):
+        return False
+    if len(submitted) < 16 or len(expected) < 16:
         return False
     return secrets.compare_digest(submitted, expected)
 
@@ -537,12 +572,25 @@ def add_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-    response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; img-src 'self' data: ; style-src 'self' 'unsafe-inline'; "
-        "script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    response.headers["Permissions-Policy"] = (
+        "camera=(), microphone=(), geolocation=()"
     )
+
+    csp = (
+        "default-src 'self'; "
+        "img-src 'self' data:; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "script-src 'self'; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'"
+    )
+
+    response.headers["Content-Security-Policy"] = csp
     return response
+
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper())
 
